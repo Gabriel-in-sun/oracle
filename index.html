@@ -1448,6 +1448,25 @@
 <span class="text-[11px] text-rose-300/80 font-light">역할 분담과 소통 권장</span>
 </div>
 </div>
+<div class="p-4 md:p-5 rounded-2xl bg-gradient-to-br from-[#120a24] to-[#0b0715] border border-purple-700/35 space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+        <div class="text-[10px] uppercase tracking-[0.18em] text-purple-300/65">Relationship Map</div>
+        <h4 class="text-base md:text-lg font-bold text-white serif mt-0.5"><i class="fa-solid fa-diagram-project text-amber-300 mr-2"></i>주인공 중심 관계도</h4>
+    </div>
+    <div class="text-[10px] md:text-[11px] text-purple-300/60">연결선 = 관계 유형 · 궁합 점수 · 관계 강도</div>
+</div>
+<div id="gunghap-relation-map" class="relative w-full aspect-[1/1] sm:aspect-[4/3] min-h-[380px] sm:min-h-[460px] overflow-hidden rounded-2xl border border-purple-800/30 bg-[radial-gradient(circle_at_center,rgba(124,58,237,0.14),rgba(13,7,26,0.9)_58%,rgba(7,4,14,0.98))]">
+    <div class="absolute inset-0 flex items-center justify-center text-xs text-purple-300/50" id="gunghap-relation-map-empty">궁합 분석 후 관계도가 표시됩니다.</div>
+</div>
+<div class="flex flex-wrap gap-2 text-[10px] text-slate-300">
+    <span class="px-2 py-1 rounded-full border border-rose-500/25 bg-rose-950/20"><i class="fa-solid fa-heart text-rose-300 mr-1"></i>연인·배우자</span>
+    <span class="px-2 py-1 rounded-full border border-amber-500/25 bg-amber-950/20"><i class="fa-solid fa-briefcase text-amber-300 mr-1"></i>비즈니스·동료</span>
+    <span class="px-2 py-1 rounded-full border border-sky-500/25 bg-sky-950/20"><i class="fa-solid fa-user-group text-sky-300 mr-1"></i>친구·지인</span>
+    <span class="px-2 py-1 rounded-full border border-emerald-500/25 bg-emerald-950/20"><i class="fa-solid fa-house-user text-emerald-300 mr-1"></i>가족·형제</span>
+</div>
+<div class="text-[10px] text-purple-300/50 leading-relaxed">※ 관계도는 입력한 관계 유형과 1:1 궁합 계산 결과를 시각화합니다. 선이 굵을수록 현재 계산상 관계 시너지가 강합니다.</div>
+</div>
 <div class="p-4 rounded-xl bg-[#120a24] border border-purple-900/50 space-y-2">
 <div class="flex items-center justify-between text-xs font-semibold text-purple-200">
 <span>집단 전체 오행(五行) 에너지 분포도</span>
@@ -5294,6 +5313,109 @@ function buildSajuOverallAssessment(s) {
             return { score, chemistryTags, relationType:narrative.relationType, relationKey, relationLabel:profile.label, relationFocus:profile.focus, synergyText:narrative.synergy, tipText:narrative.tip, diagnostics };
         }
 
+
+        function getGunghapRelationVisual(rel) {
+            const key = normalizeGunghapRelation(rel);
+            const map = {
+                "연인/배우자": {short:"연인", icon:"fa-heart", line:"#fb7185", node:"#be123c", glow:"rgba(244,63,94,.28)"},
+                "비즈니스/동료": {short:"동료", icon:"fa-briefcase", line:"#fbbf24", node:"#a16207", glow:"rgba(245,158,11,.26)"},
+                "친구": {short:"친구", icon:"fa-user-group", line:"#38bdf8", node:"#0369a1", glow:"rgba(14,165,233,.25)"},
+                "가족": {short:"가족", icon:"fa-house-user", line:"#34d399", node:"#047857", glow:"rgba(16,185,129,.25)"}
+            };
+            return map[key] || map["친구"];
+        }
+
+        function getGunghapMapPositions(count) {
+            if (count <= 1) return [{x:50,y:15}];
+            if (count === 2) return [{x:22,y:28},{x:78,y:28}];
+            if (count === 3) return [{x:50,y:12},{x:16,y:72},{x:84,y:72}];
+            if (count === 4) return [{x:50,y:10},{x:88,y:50},{x:50,y:90},{x:12,y:50}];
+            const pts = [];
+            for (let i=0;i<count;i++) {
+                const a = (-90 + i*(360/count)) * Math.PI / 180;
+                pts.push({x:50 + Math.cos(a)*39, y:50 + Math.sin(a)*39});
+            }
+            return pts;
+        }
+
+        function renderGunghapRelationMap(mainSaju, matches) {
+            const stage = document.getElementById('gunghap-relation-map');
+            if (!stage) return;
+            stage.innerHTML = '';
+            const count = matches.length;
+            const pts = getGunghapMapPositions(count);
+
+            const ns = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(ns,'svg');
+            svg.setAttribute('viewBox','0 0 100 100');
+            svg.setAttribute('preserveAspectRatio','none');
+            svg.classList.add('absolute','inset-0','w-full','h-full','pointer-events-none');
+
+            // subtle orbit
+            const orbit = document.createElementNS(ns,'circle');
+            orbit.setAttribute('cx','50'); orbit.setAttribute('cy','50'); orbit.setAttribute('r','38');
+            orbit.setAttribute('fill','none'); orbit.setAttribute('stroke','rgba(168,85,247,.10)'); orbit.setAttribute('stroke-width','.35');
+            orbit.setAttribute('stroke-dasharray','1.2 1.8');
+            svg.appendChild(orbit);
+
+            matches.forEach((mObj,i) => {
+                const p = pts[i];
+                const score = Number(mObj.result.score || 0);
+                const vis = getGunghapRelationVisual(mObj.member.rel);
+                const line = document.createElementNS(ns,'line');
+                line.setAttribute('x1','50'); line.setAttribute('y1','50');
+                line.setAttribute('x2',String(p.x)); line.setAttribute('y2',String(p.y));
+                line.setAttribute('stroke',vis.line);
+                line.setAttribute('stroke-opacity', score >= 85 ? '.9' : score >= 75 ? '.72' : '.55');
+                line.setAttribute('stroke-width', score >= 90 ? '1.25' : score >= 80 ? '1.0' : score >= 70 ? '.78' : '.58');
+                if (score < 70) line.setAttribute('stroke-dasharray','2 1.3');
+                svg.appendChild(line);
+            });
+            stage.appendChild(svg);
+
+            // central node
+            const center = document.createElement('div');
+            center.className = 'absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-center z-20';
+            center.style.left='50%'; center.style.top='50%';
+            center.innerHTML = `
+                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-amber-300/70 bg-gradient-to-br from-purple-600 to-rose-500 shadow-[0_0_32px_rgba(245,158,11,.22)] flex items-center justify-center">
+                    <i class="fa-solid fa-crown text-2xl sm:text-3xl text-amber-100"></i>
+                </div>
+                <div class="mt-2 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] sm:text-xs font-extrabold max-w-[120px] truncate">${escapeHtml(mainSaju.name)}</div>
+                <div class="mt-1 text-[9px] text-amber-200/70">기준 인물</div>`;
+            stage.appendChild(center);
+
+            matches.forEach((mObj,i) => {
+                const m = mObj.member;
+                const r = mObj.result;
+                const p = pts[i];
+                const vis = getGunghapRelationVisual(m.rel);
+
+                // line label at midpoint, slightly biased outward
+                const lx = 50 + (p.x - 50) * 0.56;
+                const ly = 50 + (p.y - 50) * 0.56;
+                const label = document.createElement('div');
+                label.className = 'absolute -translate-x-1/2 -translate-y-1/2 z-10 px-2 py-1 rounded-lg border text-[9px] sm:text-[10px] font-bold whitespace-nowrap backdrop-blur-md';
+                label.style.left = `${lx}%`; label.style.top = `${ly}%`;
+                label.style.borderColor = vis.line + '66';
+                label.style.background = 'rgba(10,6,20,.88)';
+                label.style.color = vis.line;
+                label.innerHTML = `${vis.short} · ${r.score}점`;
+                stage.appendChild(label);
+
+                const node = document.createElement('div');
+                node.className = 'absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-center z-20';
+                node.style.left = `${p.x}%`; node.style.top = `${p.y}%`;
+                node.innerHTML = `
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 flex items-center justify-center" style="background:linear-gradient(145deg,${vis.node},#140b2a);border-color:${vis.line};box-shadow:0 0 24px ${vis.glow}">
+                        <i class="fa-solid ${vis.icon} text-xl sm:text-2xl text-white"></i>
+                    </div>
+                    <div class="mt-1.5 px-2.5 py-1 rounded-full text-white text-[10px] sm:text-[11px] font-bold max-w-[110px] truncate border" style="background:${vis.node};border-color:${vis.line}88">${escapeHtml(m.name)}</div>
+                    <div class="mt-1 text-[8px] sm:text-[9px] text-purple-200/65">${CHEONGAN[m.dayCg]}${JIJI[m.dayJj]} · ${escapeHtml(r.relationLabel)}</div>`;
+                stage.appendChild(node);
+            });
+        }
+
         function runGunghapAnalysis() {
             const mainBirth = document.getElementById('gh-main-birth').value.trim();
             const mainName = document.getElementById('gh-main-name').value.trim() || '주인공';
@@ -5454,6 +5576,7 @@ function buildSajuOverallAssessment(s) {
             `;
 
             document.getElementById('gunghap-results-area').classList.remove('hidden');
+            renderGunghapRelationMap(mainSaju, matches);
             document.getElementById('gunghap-results-area').scrollIntoView({ behavior: 'smooth' });
         }
 
