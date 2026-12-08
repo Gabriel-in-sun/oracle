@@ -283,6 +283,7 @@
 <button class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition text-purple-200 hover:text-white hover:bg-purple-950/60 flex items-center gap-1.5 whitespace-nowrap" id="nav-saju" onclick="switchTab('saju')">
 <i class="fa-solid fa-yin-yang text-xs"></i> <span>만세력 &amp; 대운</span>
 </button>
+<button class="px-3 py-2 rounded-lg text-purple-200 hover:bg-purple-950/60 flex items-center gap-1.5 whitespace-nowrap" id="nav-pastlife" onclick="switchTab('pastlife')"><i class="fa-solid fa-hourglass-half text-xs text-amber-300"></i> <span>전생 알아보기</span></button>
 <button class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition text-purple-200 hover:text-white hover:bg-purple-950/60 flex items-center gap-1.5 whitespace-nowrap" id="nav-name" onclick="switchTab('name')">
 <i class="fa-solid fa-signature text-xs"></i> <span>성명학 이름풀이</span>
 </button>
@@ -420,6 +421,7 @@
 <div class="mt-2 text-right text-amber-300 text-xs">→</div>
 </div>
 </button>
+<button class="group overflow-hidden rounded-xl border border-amber-500/35 bg-[#07101d] text-left hover:-translate-y-1 hover:border-amber-300/70 transition shadow-lg" onclick="switchTab('pastlife')"><div class="h-24 sm:h-28 bg-gradient-to-br from-indigo-950 to-amber-950 flex items-center justify-center"><i class="fa-solid fa-hourglass-half text-4xl text-amber-300"></i></div><div class="p-3"><h3 class="serif text-sm sm:text-base font-bold text-white">전생 알아보기</h3><p class="mt-1 text-[11px] text-slate-400">시간을 넘어 이어지는 상징적 이야기와 현생의 성장 과제</p></div></button>
 <button class="group overflow-hidden rounded-xl border border-amber-500/35 bg-[#07101d] text-left hover:-translate-y-1 hover:border-amber-300/70 transition duration-300 shadow-lg" onclick="switchTab('name')">
 <div class="h-24 sm:h-28 bg-gradient-to-br from-[#101326] to-[#07101d] flex items-center justify-center relative overflow-hidden">
 <div class="absolute w-20 h-20 rotate-45 border border-amber-400/20"></div>
@@ -660,6 +662,7 @@
 <label class="block text-xs font-medium text-amber-200 mb-1.5">이름 또는 호칭</label>
 <input class="w-full bg-[#0d071a] border border-purple-800/60 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" id="essence-name" placeholder="예: Gabriel" type="text"/>
 </div>
+<div><label class="block text-xs font-medium text-amber-200 mb-1.5">성별 (대운 계산용)</label><select id="essence-gender" class="w-full bg-[#0d071a] border border-purple-800/60 rounded-xl px-4 py-2.5 text-sm text-white"><option value="male">남성</option><option value="female">여성</option></select></div>
 <div>
 <label class="block text-xs font-medium text-amber-200 mb-1.5">생년월일 (8자리)</label>
 <input class="w-full bg-[#0d071a] border border-purple-800/60 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" id="essence-birth" maxlength="8" placeholder="예: 19880808" type="text"/>
@@ -708,7 +711,7 @@
 <strong class="text-amber-200">일주 분석</strong>은 양력 환산 후 절기 기준 명식을 계산하고, <strong class="text-amber-200">Natal Chart</strong>는 출생 날짜·정확한 시각·출생지로 태양·달·상승궁을 계산합니다. 역사적 서머타임이나 절기/별자리 경계에 매우 가까운 출생은 전문 천문·만세력 프로그램과 소폭 차이가 날 수 있습니다.
                 </div>
 <button class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-400 text-white font-bold text-sm tracking-wide hover:brightness-110 transition shadow-lg shadow-purple-950/30" onclick="calculateEssenceProfile()" type="button">
-<i class="fa-solid fa-stars mr-1.5"></i> 나의 본질 분석하기
+<i class="fa-solid fa-stars mr-1.5"></i> 나의 본질 분석하기 · 공통 출생정보 적용
                 </button>
 </div>
 <div class="hidden max-w-4xl mx-auto space-y-6 animate-fade-in" id="essence-result">
@@ -807,68 +810,14 @@
 </div>
 </div>
 </section>
+<section id="tab-pastlife" class="hidden space-y-6 animate-fade-in"><div class="text-center space-y-2"><span class="text-xs tracking-widest text-amber-300">PAST LIFE READING</span><h2 class="serif text-3xl font-bold text-gold-gradient">전생 알아보기</h2><p class="text-sm text-purple-200">시간을 넘어 이어지는 영혼의 상징적 이야기</p></div><div class="glass-card max-w-4xl mx-auto p-4 rounded-xl border border-amber-500/25"><p id="oracle-shared-pastlife" class="text-sm text-amber-200">나의 본질에서 출생정보를 먼저 입력하고 분석하세요.</p><button type="button" onclick="switchTab('essence')" class="text-xs text-amber-300 underline mt-2">공통 출생정보 입력·수정</button></div><div id="oracle-past-result" class="hidden max-w-4xl mx-auto space-y-4"><p class="text-xs text-purple-300">사주·점성학·수비학을 활용한 창작 리딩입니다. 실제 전생, 성별, 기억 또는 역사적 사실을 확인하지 않습니다.</p><div class="grid grid-cols-2 md:grid-cols-4 gap-2" role="group" aria-label="전생 결과 탭"><button type="button" id="oracle-past-btn-0" onclick="oraclePastTab(0)" class="rounded-xl border border-amber-500/30 p-3 text-xs text-amber-200">① 나의 전생</button><button type="button" id="oracle-past-btn-1" onclick="oraclePastTab(1)" class="rounded-xl border border-amber-500/30 p-3 text-xs text-amber-200">② 분석 근거</button><button type="button" id="oracle-past-btn-2" onclick="oraclePastTab(2)" class="rounded-xl border border-amber-500/30 p-3 text-xs text-amber-200">③ 전생 타로</button><button type="button" id="oracle-past-btn-3" onclick="oraclePastTab(3)" class="rounded-xl border border-amber-500/30 p-3 text-xs text-amber-200">④ 전생과 현생</button></div><div id="oracle-past-panel-0" class="glass-card rounded-2xl p-5 md:p-7 space-y-4 "></div><div id="oracle-past-panel-1" class="glass-card rounded-2xl p-5 md:p-7 space-y-4 hidden"></div><div id="oracle-past-panel-2" class="glass-card rounded-2xl p-5 md:p-7 space-y-4 hidden"></div><div id="oracle-past-panel-3" class="glass-card rounded-2xl p-5 md:p-7 space-y-4 hidden"></div></div></section>
 <!-- ==================== SAJU TAB (MANSE-RYEOK & COMPLETE READING) ==================== -->
 <section class="hidden space-y-8 animate-fade-in" id="tab-saju">
 <div class="text-center space-y-2">
 <h2 class="text-2xl md:text-3xl font-bold serif text-gold-gradient">정통 만세력 &amp; 심층 사주 풀이</h2>
 <p class="text-sm text-purple-200/70">생년월일시와 절기(節氣) 계산으로 맞춤 대운수를 산출하고, 10년 대운 · 연운 · 월운을 입체 분석합니다.</p>
 </div>
-<!-- Saju Input Form -->
-<div class="glass-card max-w-2xl mx-auto p-6 md:p-8 rounded-2xl border-purple-500/30 space-y-5">
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-<div>
-<label class="block text-xs font-medium text-amber-200 mb-1.5">성별</label>
-<select class="w-full bg-[#0d071a] border border-purple-800/60 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" id="saju-gender">
-<option selected="" value="male">남자 (乾命)</option>
-<option value="female">여자 (坤命)</option>
-</select>
-</div>
-<div>
-<label class="block text-xs font-medium text-amber-200 mb-1.5">이름 또는 호칭</label>
-<input class="w-full bg-[#0d071a] border border-purple-800/60 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" id="saju-name" placeholder="예: 홍길동" type="text" value=""/>
-</div>
-<div>
-<label class="block text-xs font-medium text-amber-200 mb-1.5">생년월일 (8자리)</label>
-<input class="w-full bg-[#0d071a] border border-purple-800/60 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" id="saju-birth" maxlength="8" placeholder="예: 19880808" type="text" value="19880808"/>
-</div>
-</div>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-<div>
-<label class="block text-xs font-medium text-purple-200 mb-1.5">양력 / 음력 구분</label>
-<select class="w-full bg-[#0d071a] border border-purple-800/60 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" id="saju-calendar">
-<option selected="" value="solar">양력 (Solar)</option>
-<option value="lunar">음력 (Lunar)</option>
-<option value="lunar-leap">음력 윤달 (Leap Month)</option>
-</select>
-</div>
-<div>
-<label class="block text-xs font-medium text-purple-200 mb-1.5">출생 시간</label>
-<select class="w-full bg-[#0d071a] border border-purple-800/60 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" id="saju-time">
-<option value="unknown">출생시 불명</option>
-<option selected="" value="0">자시 (23:30 ~ 01:29)</option>
-<option value="1">축시 (01:30 ~ 03:29)</option>
-<option value="2">인시 (03:30 ~ 05:29)</option>
-<option value="3">묘시 (05:30 ~ 07:29)</option>
-<option value="4">진시 (07:30 ~ 09:29)</option>
-<option value="5">사시 (09:30 ~ 11:29)</option>
-<option value="6">오시 (11:30 ~ 13:29)</option>
-<option value="7">미시 (13:30 ~ 15:29)</option>
-<option value="8">신시 (15:30 ~ 17:29)</option>
-<option value="9">유시 (17:30 ~ 19:29)</option>
-<option value="10">술시 (19:30 ~ 21:29)</option>
-<option value="11">해시 (21:30 ~ 23:29)</option>
-</select>
-</div>
-</div>
-<div class="text-[11px] text-purple-300/70 leading-relaxed rounded-xl border border-purple-900/40 bg-[#10081f]/70 px-3 py-2.5">
-<strong class="text-amber-200">계산 기준:</strong> 양력 환산 → 입춘 기준 년주 → 12절(節) 기준 월주 → 오호둔(月干) → 60갑자 일주 → 오서둔(時干) 순으로 계산합니다.
-                    대운은 년간 음양과 성별로 순·역행을 정하고, 진행 방향의 다음/이전 절(節)까지 시간차를 3일=1년으로 환산합니다.
-                    <br/><span class="text-purple-300/55">※ 현재 입력은 정확한 시·분이 아니라 2시간 시진의 대표 시각을 사용하므로 절입 직전·직후 및 자시 경계 출생은 전문 만세력과 차이가 날 수 있습니다. 출생지 경도·진태양시 보정은 적용하지 않습니다.</span>
-</div>
-<button class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-sm tracking-wide transition shadow-lg shadow-amber-400/20 flex items-center justify-center gap-2" onclick="calculateWonkwangSajuFull()">
-<i class="fa-solid fa-scroll"></i> 사주명식 및 대운·연운·월운 산출하기
-                </button>
-</div>
+<div class="glass-card max-w-4xl mx-auto p-4 rounded-xl border border-amber-500/25 space-y-2"><p id="oracle-shared-saju" class="text-sm text-amber-200">나의 본질에서 출생정보를 먼저 입력하고 분석하세요.</p><p class="text-xs text-purple-300">기존 만세력은 한국시간 기준 대표 시진을 사용합니다. 출생시 불명은 정오 가정이며 시주·대운 경계는 참고용입니다.</p><button type="button" onclick="switchTab('essence')" class="text-xs text-amber-300 underline">공통 출생정보 입력·수정</button></div>
 <!-- Manse-ryeok Result Workspace -->
 <div class="hidden max-w-4xl mx-auto space-y-8 animate-fade-in" id="manse-result-area"><div class="sticky top-[72px] z-30 mb-5 rounded-2xl border border-purple-800/40 bg-[#080411]/95 p-2 shadow-xl backdrop-blur" id="manse-subtabs">
 <div class="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -1636,7 +1585,7 @@
 <!-- ==================== JAVASCRIPT ENGINE ==================== -->
 <script>
         function switchTab(tabId) {
-            ['prayer', 'home', 'essence', 'saju', 'name', 'tarot', 'gunghap', 'zodiac'].forEach(id => {
+            ['prayer', 'home', 'essence', 'saju', 'pastlife', 'name', 'tarot', 'gunghap', 'zodiac'].forEach(id => {
                 const el = document.getElementById('tab-' + id);
                 if (el) el.classList.add('hidden');
                 const nav = document.getElementById('nav-' + id);
@@ -1653,6 +1602,7 @@
                 activeNav.classList.add('bg-purple-900/60', 'text-amber-300');
                 activeNav.classList.remove('text-purple-200');
             }
+            if (tabId === 'saju' || tabId === 'pastlife') oracleSharedOpen(tabId);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -4079,11 +4029,87 @@
             }
         }
 
+
+        // Shared birth profile: session memory only, never transmitted or stored.
+        let oracleSharedProfile = null, oracleSharedOpening = false, oracleSharedRendered = {}, oraclePastDraw = [];
+        function oracleSharedOpen(tab) {
+            const p=oracleSharedProfile;
+            const note=document.getElementById('oracle-shared-'+tab);
+            if (!p) { note.textContent='나의 본질에서 출생정보를 먼저 입력하고 분석하세요.'; return; }
+            note.textContent=`${p.name} · ${p.birth} (${p.calendarType==='solar'?'양력':p.calendarType==='lunar-leap'?'음력 윤달':'음력'}) · ${p.gender==='male'?'남성':'여성'} · ${p.timeUnknown?'출생시 불명':String(p.hh).padStart(2,'0')+':'+String(p.mm).padStart(2,'0')} · ${p.loc.name}`;
+            if (oracleSharedRendered[tab]) return;
+            oracleSharedOpening=true;
+            try { if(tab==='saju') calculateWonkwangSajuFull(); else oraclePastRender(); oracleSharedRendered[tab]=true; }
+            finally {oracleSharedOpening=false;}
+        }
+        const ORACLE_PAST_ROLES = [
+          ['정관','왕·군주','통치와 책임','왕족'],['정관','정치가·관료','조직과 질서','관료'],['정관','법관','공정한 판단','관료'],
+          ['편관','군사 지휘관','전략과 통솔','무인'],['편관','무사·기사','용기와 명예','무인'],['편관','수호자','보호와 책임','무인'],
+          ['편인','철학자','탐구와 통찰','지식인'],['편인','점성술사','관찰과 상징','지식인'],['편인','책략가','전략과 분석','지식인'],
+          ['정인','성직자','봉사와 신앙','종교인'],['정인','학자·교육자','배움과 가르침','지식인'],['정인','의원·치유자','돌봄과 치유','지식인'],
+          ['편재','무역상','교역과 협상','상공인'],['편재','항해사·탐험가','이동과 개척','평민·자유민'],['편재','외교 사절','중재와 소통','관료'],
+          ['정재','재산관리인','관리와 안정','상공인'],['정재','농장주·지주','생산과 축적','귀족'],['정재','상점주','거래와 성실','상공인'],
+          ['식신','화가·조각가','창조와 감각','지식인'],['식신','요리 장인','생산과 풍요','상공인'],['식신','건축가','설계와 구현','상공인'],
+          ['상관','작가·시인','언어와 표현','지식인'],['상관','음악가','예술과 자유','지식인'],['상관','발명가','실험과 혁신','지식인'],
+          ['비견','공예 장인','숙련과 자립','상공인'],['비견','농부·목축업자','인내와 성실','평민·자유민'],['비견','사냥꾼','집중과 생존','평민·자유민'],
+          ['겁재','개혁가','변화와 추진','평민·자유민'],['겁재','용병·모험가','도전과 자유','무인'],['겁재','공동체 개척자','연대와 행동','평민·자유민']];
+        // Each civilization has historically plausible role indices; fictional settings, not identification.
+        const ORACLE_PAST_ERAS=[
+          ['고대 이집트','기원전 3100~30년','나일강 유역',[0,1,3,5,7,9,10,11,12,15,19,20,24,25]],
+          ['메소포타미아','기원전 3500~539년','티그리스·유프라테스 유역',[0,1,2,3,7,9,10,12,15,17,20,24,25]],
+          ['고대 그리스','기원전 800~146년','에게해 연안',[1,2,4,6,10,11,12,13,18,21,22,24,25]],
+          ['고대 로마','기원전 753년~서기 476년','지중해 세계',[0,1,2,3,4,5,8,11,12,14,15,20,21,24,25]],
+          ['고대 인도','기원전 600년~서기 550년','인도 아대륙',[0,3,6,7,9,10,11,12,18,22,24,25]],
+          ['중국 고대 왕조','기원전 221년~서기 907년','중국 중원',[0,1,3,6,8,10,11,12,14,18,21,24,25]],
+          ['이슬람 황금시대','8~13세기','서아시아·북아프리카',[1,2,6,7,10,11,12,13,14,20,21,23,24,25]],
+          ['중세 유럽','5~15세기','유럽',[0,2,3,4,5,9,10,11,12,16,19,20,22,24,25,28]],
+          ['르네상스 유럽','14~16세기','유럽 도시국가',[1,6,8,10,11,12,14,15,18,20,21,22,23,24]],
+          ['대항해시대','15~17세기','대서양·인도양 교역권',[3,5,10,12,13,14,15,17,20,24,28,29]],
+          ['고려·조선','918~1897년','한반도',[0,1,3,4,8,9,10,11,12,14,18,21,24,25]],
+          ['일본 에도시대','1603~1868년','일본',[1,4,5,9,10,11,12,16,17,18,22,24,25]]];
+        const ORACLE_PAST_NODE_GODS=['편관','정재','상관','정인','정관','식신','편재','편인','편재','정관','겁재','정인'];
+        const ORACLE_PAST_NODE_TASK=['협력과 균형','변화를 받아들이기','깊이 있는 관점','자립과 책임','공동체와 협력','유연성과 신뢰','독립적인 결단','안정과 일상','세부 정보와 대화','감정과 돌봄','개인적 창조성','현실적 습관'];
+        function oraclePastHash(str){let h=2166136261; for(const c of str){h=Math.imul(h^c.codePointAt(0),16777619);}return h>>>0;}
+        function oraclePastTab(n){for(let i=0;i<4;i++){document.getElementById('oracle-past-panel-'+i).classList.toggle('hidden',i!==n);const b=document.getElementById('oracle-past-btn-'+i);b.classList.toggle('bg-amber-950/60',i===n);b.setAttribute('aria-pressed',String(i===n));}}
+        function oraclePastRender(){
+          const p=oracleSharedProfile, s=p.s;
+          const stamp=[s.solarYear,s.solarMonth,s.solarDay,p.timeUnknown?'unknown':p.hh+':'+p.mm,p.loc.lat,p.loc.lon,p.loc.tz].join('|');
+          const h=oraclePastHash(stamp), jd=julianDayFromUTC(s.solarYear,s.solarMonth,s.solarDay,(p.timeUnknown?12:p.hh+p.mm/60)-p.loc.tz);
+          const T=(jd-2451545)/36525;
+          const north=normDeg(125.04452-1934.136261*T+0.0020708*T*T+T*T*T/450000), south=normDeg(north+180), ni=Math.floor(south/30);
+          const node=signFromLongitude(south), northSign=signFromLongitude(north);
+          const gods={}; const add=(cg,w)=>{const g=getTenGod(s.dayCg,cg);gods[g]=(gods[g]||0)+w;};
+          add(s.yearCg,1);add(s.monthCg,2);add(JJ_MAIN_CG[s.yearJj],1);add(JJ_MAIN_CG[s.monthJj],3);add(JJ_MAIN_CG[s.dayJj],2);if(!p.timeUnknown){add(s.hourCg,1);add(JJ_MAIN_CG[s.hourJj],1);}
+          const max=Math.max(...Object.values(gods));
+          let life=String(s.solarYear)+String(s.solarMonth).padStart(2,'0')+String(s.solarDay).padStart(2,'0');let num=[...life].reduce((a,c)=>a+Number(c),0);while(num>9&&![11,22,33].includes(num))num=[...String(num)].reduce((a,c)=>a+Number(c),0);
+          const numGod=['비견','비견','정인','상관','정재','편재','정인','편인','정관','식신'][num%10];
+          const asc=p.timeUnknown?null:natalAscendantLongitude(jd,p.loc.lat,p.loc.lon);const house=asc===null?null:((ni-Math.floor(normDeg(asc)/30)+12)%12)+1;
+          const ranked=ORACLE_PAST_ROLES.map((r,i)=>({r,i,v:40*(gods[r[0]]||0)/max+45*(r[0]===ORACLE_PAST_NODE_GODS[ni]?1:0)+15*(r[0]===numGod?1:0),tie:oraclePastHash(stamp+'|role'+i)})).sort((a,b)=>b.v-a.v||a.tie-b.tie);
+          const chosen=ranked[0], role=chosen.r, compatible=ORACLE_PAST_ERAS.filter(e=>e[3].includes(chosen.i)), era=compatible[h%compatible.length];
+          // Sex is a fictional deterministic story setting, not inferred from yin/yang or current sex.
+          const sex=oraclePastHash(stamp+'|fictional-sex')%2?'여성':'남성';
+          const esc=x=>escapeHtml(String(x));const title=`${era[0]}의 ${role[1]}`;
+          const panel=i=>document.getElementById('oracle-past-panel-'+i);
+          const heading=t=>`<h3 class="serif text-xl font-bold text-amber-200">${t}</h3>`;
+          const fields=arr=>`<div class="grid grid-cols-2 gap-3">${arr.map(([k,v])=>`<div class="p-3 rounded-xl border border-purple-700/40 bg-purple-950/30"><div class="text-xs text-purple-300">${k}</div><strong class="text-amber-100">${esc(v)}</strong></div>`).join('')}</div>`;
+          panel(0).innerHTML=`<div class="rounded-2xl p-8 bg-gradient-to-br from-indigo-950 via-purple-950 to-amber-950 text-center"><div class="text-5xl text-amber-300 mb-4">${sex==='여성'?'♀':'♂'} · ◈</div><p class="text-xs text-amber-300">상징적 인물 설정</p>${heading(title)}<p class="text-purple-200 mt-2">${role[2]}</p></div>${fields([['전생 성별(창작)',sex],['현생 성별',p.gender==='male'?'남성':'여성'],['시대',era[1]],['지역',era[2]],['직업',role[1]],['신분 유형',role[3]]])}${heading('전생 이야기')}<p class="text-slate-200 leading-relaxed">${esc(p.name)}님의 상징을 역사 속 이야기로 옮기면, ${era[2]}에서 ${role[1]}의 역할을 맡아 ${role[2]}을 중심으로 살아가는 인물입니다. 익숙한 방식에만 의존하지 않고 ${ORACLE_PAST_NODE_TASK[ni]}을 배우는 과정이 이 이야기의 핵심입니다. 시대·지역·성별·신분은 창작 설정이며 실제 기억이 아닙니다.</p>`;
+          panel(1).innerHTML=heading('분석 근거')+fields([['일주',CHEONGAN[s.dayCg]+JIJI[s.dayJj]],['남교점(평균)',node.name+' '+south.toFixed(2)+'°'],['북교점(평균)',northSign.name],['남교점 하우스',house===null?'출생시 불명 · 제외':house+'하우스 (Whole Sign)'],['수비학 경로 수',num],['선택 직업 십성',role[0]]])+`<p class="text-sm text-slate-200">사주 40%: 월지 본기 3, 월간·일지 본기 2, 그 외 1의 가중치로 십성을 비교합니다. 점성학 45%: 평균 남교점 별자리와 직업 계열 매핑. 수비학 15%: 생년월일 숫자 합과 직업 계열 매핑. 점수는 내부 창작 규칙이며 확률이 아닙니다.</p><p class="text-xs text-purple-300">시대는 직업 적합 목록에서 고정 해시로 선택합니다. 전생 성별은 출생정보의 별도 고정 해시로 설정하며 현생 성별 및 음양 판정과 독립적입니다. 하우스는 참고 표시만 하며 직업 점수에 반영하지 않습니다. ${p.timeUnknown?'시주 및 하우스는 제외하고 남교점은 정오 기준으로 근사합니다.':''} 행성 역행·토성·키론 등 정밀 천문력은 이번 버전에 포함하지 않습니다.</p>`;
+          panel(2).innerHTML=heading('전생 타로 7장')+'<p class="text-xs text-purple-300">기본 전생 인물 설정과 독립된 상징 리딩입니다.</p><button type="button" onclick="oraclePastTarot()" class="rounded-xl bg-amber-400 text-slate-950 font-bold px-5 py-3">7장 카드 뽑기</button><div id="oracle-past-tarot-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>';
+          panel(3).innerHTML=heading('전생과 현생')+fields([['상징적 재능',role[2]],['현생 성장 과제',ORACLE_PAST_NODE_TASK[ni]],['북교점',northSign.name],['반복 주제',node.name+'의 익숙한 방식']])+heading('오라클의 메시지')+`<p class="text-slate-200 leading-relaxed">${role[2]}이라는 강점을 현재의 선택에 활용하되, ${ORACLE_PAST_NODE_TASK[ni]}을 실천해 보세요. 이 이야기는 과거를 확정하는 기록이 아니라 현재의 습관과 가치를 돌아보는 창작의 거울입니다.</p>`;
+          document.getElementById('oracle-past-result').classList.remove('hidden');oraclePastTab(0);
+        }
+        function oraclePastTarot(){
+          const labels=['전생의 정체성','전생의 직업','전생의 인연','전생의 전환점','미완의 과제','현생의 재능','현생의 사명'];
+          const pool=[...tarotDatabase];oraclePastDraw=[];for(let i=0;i<7;i++){const c=pool.splice(Math.floor(Math.random()*pool.length),1)[0];oraclePastDraw.push({...c,isReversed:Math.random()<0.32});}
+          document.getElementById('oracle-past-tarot-cards').innerHTML=oraclePastDraw.map((c,i)=>`<article class="flex gap-3 p-3 rounded-xl border border-purple-700/40"><img src="${c.image}" alt="${escapeHtml(c.name)}" class="w-20 self-start rounded-lg ${c.isReversed?'rotate-180':''}"><div><h4 class="font-bold text-amber-200 text-sm">${i+1}. ${labels[i]}</h4><p class="text-xs text-purple-200">${c.name} · ${c.isReversed?'역방향':'정방향'}</p><p class="text-xs text-slate-300 mt-2">${getTarotContextText(c,c.isReversed,'general')}</p><p class="text-xs text-amber-100 mt-2">${getTarotPracticalAdvice(c,c.isReversed,'general')}</p></div></article>`).join('');
+        }
+
         function calculateEssenceProfile() {
             const birth = document.getElementById('essence-birth').value.trim();
             const calendarType = document.getElementById('essence-calendar').value;
             const timeUnknown = document.getElementById('essence-time-unknown')?.checked;
-            const timeText = timeUnknown ? '12:00' : (document.getElementById('essence-time').value || '12:00');
+            const timeText = timeUnknown ? '12:00' : document.getElementById('essence-time').value;
+            if (!timeText) { alert('출생 시간을 입력하거나 출생시 불명을 선택하세요.'); return; }
             const name = document.getElementById('essence-name').value.trim() || '당신';
             if (!/^\d{8}$/.test(birth)) { alert('생년월일 8자리를 입력해주세요.'); return; }
             const [hh, mm] = timeText.split(':').map(Number);
@@ -4098,7 +4124,7 @@
             const innate = getInnateProfile(s);
             updateEssenceElementVisual(s.dayCg);
             document.getElementById('essence-daypillar-badge').textContent = `${innate.pillar}日柱 · ${innate.god}`;
-            document.getElementById('essence-day-summary').innerHTML = `<strong class="text-amber-200">${name} · ${innate.pillar}일주</strong><br>${innate.summary}`;
+            document.getElementById('essence-day-summary').innerHTML = `<strong class="text-amber-200">${escapeHtml(name)} · ${innate.pillar}일주</strong><br>${innate.summary}`;
             document.getElementById('essence-day-core').textContent = innate.core;
             document.getElementById('essence-day-work').textContent = innate.work;
             document.getElementById('essence-day-rel').textContent = innate.relationship;
@@ -4127,7 +4153,7 @@
             document.getElementById('natal-asc-text').textContent = asc.asc;
 
             const elementSummary = natalElementSynthesis(sun, moon, asc);
-            document.getElementById('natal-summary').innerHTML = `<strong class="text-indigo-200">${name}의 Big Three</strong>는 태양 ${sun.name}, 달 ${moon.name}, 상승궁 ${asc.name}입니다. 태양은 핵심 자아, 달은 감정적 본능과 안전 욕구, 상승궁은 세상과 처음 만나는 방식과 외적 태도를 보여줍니다. ${elementSummary}`;
+            document.getElementById('natal-summary').innerHTML = `<strong class="text-indigo-200">${escapeHtml(name)}의 Big Three</strong>는 태양 ${sun.name}, 달 ${moon.name}, 상승궁 ${asc.name}입니다. 태양은 핵심 자아, 달은 감정적 본능과 안전 욕구, 상승궁은 세상과 처음 만나는 방식과 외적 태도를 보여줍니다. ${elementSummary}`;
             document.getElementById('natal-integrated').textContent = `본질적으로는 ${sun.core}. 그러나 감정적으로는 ${moon.moon} 세상에서는 ${asc.asc} 따라서 ‘내가 원하는 모습’과 ‘감정이 필요로 하는 것’, ‘타인이 처음 보는 모습’이 서로 다를 경우 상황에 따라 성격이 달라 보일 수 있습니다.`;
             document.getElementById('natal-emotion').textContent = `${moon.name} 달은 ${moon.moon} 관계에서는 ${sun.name} 태양의 핵심 가치와 ${asc.name} 상승궁의 표현 방식을 함께 고려할 때 감정 소통이 더 자연스러워집니다.`;
             document.getElementById('natal-strength').textContent = `${sun.strength} / ${moon.strength} / ${asc.strength}. 특히 ${elementSummary}`;
@@ -4137,6 +4163,11 @@
             document.getElementById('natal-career').textContent = natalCareer.text;
             renderCareerTags('natal-career-tags', natalCareer.careers, 'indigo');
 
+            oracleSharedProfile = {birth, calendarType, name, gender:document.getElementById('essence-gender').value, hourIdx, hh, mm, timeUnknown:!!timeUnknown, loc:{...loc}, s};
+            oraclePastDraw = [];
+            oracleSharedRendered = {};
+            document.getElementById('manse-result-area').classList.add('hidden');
+            document.getElementById('oracle-past-result').classList.add('hidden');
             document.getElementById('essence-result').classList.remove('hidden');
             switchEssenceResultTab('day');
             document.getElementById('essence-result').scrollIntoView({behavior:'smooth', block:'start'});
@@ -4747,11 +4778,9 @@ function buildSajuOverallAssessment(s) {
         }
 
         function calculateWonkwangSajuFull() {
-            const birthInput = document.getElementById('saju-birth').value.trim();
-            const nameInput = document.getElementById('saju-name').value.trim();
-            const gender = document.getElementById('saju-gender').value;
-            const calendarType = document.getElementById('saju-calendar').value;
-            const hourIdx = normalizeBirthHourIndex(document.getElementById('saju-time').value, 6);
+            const profile = oracleSharedProfile;
+            if (!profile) return;
+            const birthInput = profile.birth, nameInput = profile.name, gender = profile.gender, calendarType = profile.calendarType, hourIdx = profile.hourIdx;
 
             if (!birthInput || birthInput.length < 8) {
                 alert('생년월일 8자리(예: 19880808)를 입력해주세요.');
@@ -5058,7 +5087,7 @@ function buildSajuOverallAssessment(s) {
 
             document.getElementById('manse-result-area').classList.remove('hidden');
             switchManseSubtab(1, false);
-            document.getElementById('manse-result-area').scrollIntoView({ behavior: 'smooth' });
+            if (!oracleSharedOpening) document.getElementById('manse-result-area').scrollIntoView({ behavior: 'smooth' });
         }
 
         let memberCount = 0;
