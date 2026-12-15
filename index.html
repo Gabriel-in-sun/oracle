@@ -486,6 +486,29 @@ body>header nav{min-width:0}
 #tab-tj label{font-size:13px;color:var(--gold)}
 #tab-tj input,#tab-tj select,#tab-tj button{border:1px solid var(--line);border-radius:11px;color:#f6ecdf;background:#100d20;min-height:45px;padding:8px 12px;font-size:15px;cursor:pointer}
 #tab-tj input,#tab-tj select{display:block;width:100%;margin-top:5px;color-scheme:dark;font-size:16px}
+#tj-form .tj-time{min-width:0;margin:20px 0 0;border:0;border-top:1px solid var(--line);padding:14px 0 0}
+#tj-form .tj-time-top,#tj-form .tj-time-values,#tj-form .tj-toggle{display:flex;align-items:center;gap:10px}
+#tj-form .tj-time-top{justify-content:space-between;color:var(--gold);font-size:15px}
+#tj-form .tj-toggle{cursor:pointer;min-height:36px;font-size:14px;color:#f2e8fb;gap:7px}
+#tj-form #tj-unknown{appearance:auto;accent-color:var(--gold);margin:0;padding:0;width:19px;height:19px;min-height:0;cursor:pointer}
+#tj-form .tj-time-values{margin-top:6px}
+#tj-form .tj-time-values label{position:relative;flex:0 1 130px;min-width:0}
+#tj-form .tj-time-values input{margin:0;padding:0 34px 0 14px;font-size:16px}
+#tj-form .tj-time-values span{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#c3b8d2;pointer-events:none}
+#tj-form .tj-time-values small{max-width:400px;margin-left:10px;line-height:1.65}
+#tj-form .tj-time.is-unknown .tj-time-values label{opacity:.5}
+#tj-form .tj-time.is-unknown .tj-toggle{color:var(--gold)}
+#tj-form input:disabled{cursor:default}
+#tj-form #tj-error{margin-top:8px}
+#tj-form #tj-error:empty{display:none}
+#tj-form #tj-load{margin-top:12px}
+#tj-output .tj-areas article p{margin-bottom:0}
+@media(max-width:680px){
+ #tj-form .tj-time-values{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+ #tj-form .tj-time-values small{grid-column:1/-1;margin:0;max-width:none}
+ #tj-form .tj-time-top{flex-wrap:wrap;gap:2px 8px;font-size:14px}
+ #tj-form .tj-toggle{font-size:13px}
+}
 #tab-tj button:hover,#tab-tj button[aria-pressed=true],#tab-tj button[type=submit]{background:#f3d49a;color:#211627;font-weight:bold}
 #tab-tj button[type=submit]{width:100%;margin-top:16px}
 #tab-tj details{border-top:1px solid var(--line);padding:10px 0}
@@ -546,9 +569,18 @@ body>header nav{min-width:0}
 <label>생년월일 8자리<input id="tj-date" inputmode="numeric" maxlength="8" placeholder="예: 19880808" autocomplete="bday"></label>
 <label>성별 · 대운용<select id="tj-gender"><option value="">선택 안 함</option><option value="male">남성</option><option value="female">여성</option></select></label>
 </div>
-<div class="muted" style="margin-top:12px"><button type="button" id="tj-load" hidden>나의 본질 정보 불러오기</button> 한국 음력 기준 · 출생 시간 없이도 괘를 볼 수 있습니다.</div>
+<div class="tj-time" role="group" aria-labelledby="tj-time-label" aria-describedby="tj-time-note">
+<div class="tj-time-top"><div id="tj-time-label">출생 시간 <small>24시간제</small></div>
+<label class="tj-toggle"><input id="tj-unknown" type="checkbox" aria-controls="tj-hour tj-minute">출생시 불명</label></div>
+<div class="tj-time-values">
+<label><input id="tj-hour" type="text" inputmode="numeric" maxlength="2" placeholder="00" aria-label="출생 시, 0부터 23까지" required><span>시</span></label>
+<b aria-hidden="true">:</b>
+<label><input id="tj-minute" type="text" inputmode="numeric" maxlength="2" placeholder="00" aria-label="출생 분, 0부터 59까지" required><span>분</span></label>
+<small id="tj-time-note" aria-live="polite"></small>
+</div></div>
+<button type="button" id="tj-load" hidden>나의 본질 정보 불러오기</button>
 <button type="submit">나의 토정비결 펼치기</button>
-<div id="tj-error" role="alert" style="color:#ffb4aa"></div>
+<div id="tj-error" role="alert" aria-live="assertive" style="color:#ffb4aa"></div>
 </form>
 <div id="tj-output" hidden></div>
 <details class="muted"><summary>계산 기준과 원문 출처</summary>
@@ -3582,7 +3614,7 @@ if(activeNav)activeNav.scrollIntoView({block:'nearest',inline:'nearest'});
             return ((jd + 49) % 60 + 60) % 60;
         }
 
-        function calculateSajuCore(birthStr, calType, hourIdx) {
+        function calculateSajuCore(birthStr, calType, hourIdx, minutesKST = null) {
             const inYear = parseInt(birthStr.substring(0, 4));
             const inMonth = parseInt(birthStr.substring(4, 6));
             const inDay = parseInt(birthStr.substring(6, 8));
@@ -3597,7 +3629,8 @@ if(activeNav)activeNav.scrollIntoView({block:'nearest',inline:'nearest'});
             const check = new Date(Date.UTC(y, m - 1, d));
             if (check.getUTCFullYear() !== y || check.getUTCMonth() + 1 !== m || check.getUTCDate() !== d) return null;
 
-            const birthMs = representativeBirthMsKST(y, m, d, hourIdx);
+            const birthMs = minutesKST === null ? representativeBirthMsKST(y, m, d, hourIdx)
+                : Date.UTC(y, m - 1, d, -9, minutesKST);
             const lichunMs = getJieTermMs(y, 2);
             const pillarYear = birthMs < lichunMs ? y - 1 : y;
             const yearCg = ((pillarYear - 4) % 10 + 10) % 10;
@@ -7888,7 +7921,7 @@ const {book,ganji:G,calendar:C}=JSON.parse(document.getElementById('tj-data').te
 const $=id=>document.getElementById('tj-'+id),ms=86400000,iso=d=>new Date(d*ms).toISOString().slice(0,10),date=$('date'),cal=$('cal'),yr=$('year'),gender=$('gender'),out=$('output');
 const yearNow=()=>Math.max(2027,new Date(Date.now()+9*3600000).getUTCFullYear()),cycle=y=>(y-4)%60,rem=(x,n)=>x%n||n;
 const pair=(a,b)=>CHEONGAN[a%10]+JIJI[b%12],g=i=>pair(i,i);
-let base,shared,lastYear;
+let base,lastYear;
 function extendCalendar(last){
  if(last<=2049)return 2049;
  let done=2049;
@@ -7934,8 +7967,40 @@ function refresh(){
  $('load').hidden=!oracleSharedProfile;
 }
 refresh();document.addEventListener('tj-open',refresh);window.addEventListener('focus',refresh);setInterval(refresh,60000);
-$('load').onclick=()=>{shared=oracleSharedProfile;date.value=shared.birth;cal.value=shared.calendarType;gender.value=shared.gender;out.hidden=true;$('error').textContent='출생정보를 불러왔습니다.'};
-$('form').oninput=e=>{if([date,cal].includes(e.target))shared=null;out.hidden=true;$('error').textContent='';title()};
+const hour=$('hour'),minute=$('minute'),unknown=$('unknown'),pad=v=>String(v).padStart(2,'0');
+let savedTime=null;
+function syncTime(){
+ const off=unknown.checked;
+ if(off&&!hour.disabled){savedTime=[hour.value,minute.value];hour.value=minute.value=''}
+ if(!off&&savedTime){[hour.value,minute.value]=savedTime;savedTime=null}
+ for(const box of [hour,minute]){
+  box.disabled=off;box.placeholder=off?'––':'00';box.required=!off;
+ }
+ unknown.closest('.tj-time').classList.toggle('is-unknown',off);
+ $('time-note').textContent=off?'생시 없이 토정비결을 볼 수 있습니다. 사주 보조 계산에는 정오를 적용합니다.':'출생 시간은 한국 시각으로 입력하세요. 개인 사주 풀이에 반영되며 토정비결 괘는 생년월일로 정합니다.';
+}
+syncTime();
+window.addEventListener('pageshow',syncTime);
+unknown.onchange=syncTime;
+$('load').onclick=()=>{
+ const profile=oracleSharedProfile;if(!profile)return;
+ date.value=profile.birth;cal.value=profile.calendarType;gender.value=profile.gender;
+ unknown.checked=profile.timeUnknown;syncTime();savedTime=null;
+ hour.value=unknown.checked?'':pad(profile.hh);minute.value=unknown.checked?'':pad(profile.mm);
+ out.hidden=true;$('error').textContent='출생정보를 불러왔습니다.';
+};
+$('form').oninput=()=>{out.hidden=true;$('error').textContent='';title()};
+function birthClock(){
+ if(unknown.checked)return {minutes:720,unknown:true,label:'출생시 불명 · 정오 기준 참고 해석'};
+ for(const [box,max,unit] of [[hour,23,'시'],[minute,59,'분']]){
+  if(!/^\d{1,2}$/.test(box.value)||+box.value>max){
+   box.focus();
+   throw Error(!box.value?'출생 시와 분을 모두 입력하거나 ‘출생시 불명’을 선택하세요.':unit+' 입력란에 00부터 '+max+'까지의 숫자를 입력하세요.');
+  }
+  box.value=pad(box.value);
+ }
+ return {minutes:+hour.value*60+Number(minute.value),unknown:false,label:'출생 시간 '+hour.value+':'+minute.value+' (한국 시각)'};
+}
 yr.onchange=()=>{title();out.hidden=true};
 function birth(){
  const raw=date.value.trim(),y=+raw.slice(0,4),m=+raw.slice(4,6),d=+raw.slice(6),day=Date.UTC(y,m-1,d)/ms;
@@ -7989,7 +8054,8 @@ const flow=v=>v>0?'순풍':v<0?'주의':'균형';
 const range=r=>iso(r[2])+' ~ '+iso(r[2]+r[3]-1);
 function render(b,y){
  const {months,steps,code,rec,d}=compute(b,y),i=cycle(y),a=rec.year,M=rec.months;
- const s=calculateSajuCore(iso(b.t).replaceAll('-',''),'solar',shared?.hourIdx??6);
+ const clock=b.clock, hourIdx=Math.floor((clock.minutes+60)/120)%12;
+ const s=calculateSajuCore(iso(b.t).replaceAll('-',''),'solar',hourIdx,clock.minutes);
  const god=c=>getTenGod(s.dayCg,c%10),annual=god(i),guide=TEN_GOD_DEEP[annual],elem=CG_ELEMENT[s.dayCg];
  const dw=(()=>{
  if(!gender.value)return '성별을 선택하면 대운을 함께 표시합니다.';
@@ -8010,17 +8076,13 @@ function render(b,y){
  <details><summary>내 괘가 나온 과정</summary><p>양력 ${iso(b.t)} · 음력 ${b.y}년 ${b.leap?'윤':''}${b.m}월 ${b.d}일</p>${b.leap?'윤달은 평달로 환산합니다. ':''}${b.d!==d?'해당 월이 작은달이어서 29일을 적용합니다.':''}
  ${steps.map(([h,l,v,r,w,q])=>`<p>${h} · ${l} ${v} + ${r} ${w}<br>(${v} + ${w}) ÷ ${q} 의 나머지 ${(v+w)%q} → <b>${rem(v+w,q)}</b></p>`).join('')}</details></article>
  <article><h3>음력 열두 달의 흐름</h3><small>금색은 순풍, 청색은 균형, 보라는 주의입니다. 막대를 누르면 해당 월의 풀이가 열립니다.</small><div class="bars">${bars}</div><small>음력 월 순서 · 길한 표현 수 − 주의 표현 수</small></article>
- <article><h3>사주와 함께 읽기</h3><p>원국 · ${pair(s.yearCg,s.yearJj)}년 ${pair(s.monthCg,s.monthJj)}월 ${pair(s.dayCg,s.dayJj)}일 ${shared&&!shared.timeUnknown?pair(s.hourCg,s.hourJj)+'시':'시주 미상'}</p>
+ <article><h3>사주와 함께 읽기</h3><p>원국 · ${pair(s.yearCg,s.yearJj)}년 ${pair(s.monthCg,s.monthJj)}월 ${pair(s.dayCg,s.dayJj)}일 ${!clock.unknown?pair(s.hourCg,s.hourJj)+'시':'시주 미상'}</p>
  <p>7월 1일 기준 · ${dw}</p><p>${g(i)} 세운 · ${annual} — ${guide.core}</p>
  <p>${a.net<0?'토정비결의 주의점을 먼저 살펴보고 세운의 과제를 작게 나누어 보세요.':a.net>0?'토정비결에서 기회를 읽었다면 세운의 과제를 첫걸음으로 삼아 보세요.':'서로 다른 신호가 섞여 있으니 세운의 과제 하나에 집중하세요.'} ${guide.action}</p>
- <small>사주는 절기 기준입니다. ${shared&&!shared.timeUnknown?'나의 본질에서 가져온 시각을 적용했습니다.':'시각 미상은 정오로 가정하여 절입 근처의 월주·대운이 달라질 수 있습니다.'}</small></article>`;
+ <small>사주는 절기 기준입니다. ${clock.label}${clock.unknown?' · 실제 출생 시각에 따라 시주와 절입 전후의 월주·대운이 달라질 수 있습니다.':''}</small></article>`;
  const areas=['재물운','투자운','직장운','사업운','애정운','가정운','귀인운','건강운','학업운','이동운'];
  const tips=[guide.money,'기회로 보이는 제안의 비용과 불확실성을 기록하세요. 운세로 매매 시기를 정하지 마세요.',guide.career,guide.action,guide.relation,'가족과 함께 쓸 시간과 돌봄의 분담을 먼저 정해 보세요.','도움이 필요한 부분을 구체적으로 말하고 받은 도움에 감사를 전하세요.','바쁜 달에도 수면과 휴식 시간을 일정에 먼저 넣으세요.',guide.study,'출장이나 이사는 이동 시간 외에 적응할 기간도 고려하세요.'];
- const patterns=[/財|金|祿/,/利|損|得/,/官|名|職/,/事|謀|營/,/愛|緣|夫|妻|佳人/,/家|子|庭|膝/,/人|助|友/,/身|病|安/,/文|學|科|試/,/出|行|移|路/];
- const areasView='<div class="pair">'+areas.map((h,k)=>{
- const group=order.filter(n=>patterns[k].test(M[n].text.normalize('NFKC'))),n=group[0]??top[0],z=group.at(-1)??low[0];
- return card(h,`<p>${tips[k]}</p><small>${group.length?'관련 구절':'전체 흐름'} · 음력 ${n+1}월 ${flow(M[n].net)}${n===z?'':' / '+(z+1)+'월 '+flow(M[z].net)}</small><p>${(M[n].tags.find(t=>patterns[k].test(t[2]))||M[n].tags[0])[1]}</p>`);
- }).join('')+'</div>';
+ const areasView='<div class="pair tj-areas">'+areas.map((h,k)=>card(h,'<p>'+tips[k]+'</p>')).join('')+'</div>';
  const symbol=[['청록','3 · 8','동'],['붉은색','2 · 7','남'],['황금색','5 · 10','중앙'],['흰색','4 · 9','서'],['검푸른색','1 · 6','북']][elem];
  const lucky=card('일간으로 본 행운의 상징',tags(['색상 '+symbol[0],'숫자 '+symbol[1],'방위 '+symbol[2]])+'<p>좋은 인연 · '+['성장을 격려하는 동료','기꺼이 표현하는 친구','약속을 지키는 조력자','기준을 세워 주는 선배','이야기를 끝까지 듣는 사람'][elem]+'</p>')+card('기회를 살펴볼 세 달','음력 '+monthsText(top)+'<p>'+M[top[0]].tags[0][1]+'</p>')+card('신중하게 보낼 세 달','음력 '+monthsText(low)+'<p>'+M[low[0]].tags[0][1]+'</p>')+card('한 해의 조언',guide.action+'<p>주의할 점 · '+guide.risk+'</p>');
  // 토정비결은 음력, 사주 월주는 절입 기준으로 각각 계산한다.
@@ -8141,7 +8203,7 @@ function render(b,y){
  <article><h3>총운과 앞뒤 달을 함께 보면</h3>${tjReading(annualLine)}<p>${context}</p><div class="tb-row">${adjacent}</div><small>${sample?'3월의 분주함에 이어 4월에는 길이 열립니다. 말을 조심하라는 당부는 5월에도 이어집니다.':changes}</small></article>
  </div><div>
  <article><span class="tb-label">개인 사주와 함께 읽기</span><h3>${mg} · ${voices[mg][0]}</h3>
- <small>양력 ${iso(b.t)} · ${gender.value==='male'?'남성':gender.value==='female'?'여성':'성별 미선택'} · ${shared&&!shared.timeUnknown?'입력 시각 적용':'오시 가정 · 실제 시각에 따라 달라질 수 있습니다.'}</small>
+ <small>양력 ${iso(b.t)} · ${gender.value==='male'?'남성':gender.value==='female'?'여성':'성별 미선택'} · ${clock.label}</small>
  <div class="tb-row">${row('대운',big,bg)}${row('세운',pillar(ac,ac),ag)}${row('절기 월운',main.name,mg)}</div>
  <b>일간 ${CHEONGAN[s.dayCg]+'木火土金水'[elem]}(${stem[s.dayCg]+'목화토금수'[elem]}) · ${strength.label}</b>
  <p>용신 ${el(yong.yong)}　희신 ${el(yong.hee)}　기신 ${el(yong.gi)}</p>
@@ -8172,7 +8234,7 @@ function render(b,y){
  page(0);out.hidden=false;out.scrollIntoView({block:'start'});
 }
 $('form').onsubmit=e=>{e.preventDefault();out.hidden=true;$('error').textContent='';let b;
- try{b=birth()}catch(err){$('error').textContent=err.message;return}
+ try{b=birth();b.clock=birthClock()}catch(err){$('error').textContent=err.message;return}
  render(b,+yr.value);
 };
 })();
